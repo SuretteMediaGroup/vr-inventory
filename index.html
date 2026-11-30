@@ -219,12 +219,12 @@ function cardHTML(p,kind){
   var e=oh(p.id);
   var exp=kind==='count'?('on hand '+(e==null?'?':e)+(S.verified[p.id]?'':'')):(kind==='emp'?('on hand '+(e==null?'?':e)):'');
   var extra=kind==='count'?'<button class="btn g sm" style="margin-top:4px;padding:3px 8px" data-act="match" data-id="'+p.id+'">matches</button>':'';
-  return '<div class="'+cls+'" id="card-'+kind+'-'+cssId(p.id)+'"><div class="code">'+esc(p.code)+'</div><div class="exp">'+exp+'</div>'+ctr(kind,p.id,v)+extra+'</div>';
+  return '<div class="'+cls+'" id="card-'+kind+'-'+cssId(p.id)+'"><div class="code">'+esc(p.code)+'</div><div class="exp">'+exp+'</div>'+(kind==='count'&&S.loc[p.id]?'<div class="exp" style="font-size:10px">check: '+esc(S.loc[p.id])+'</div>':'')+ctr(kind,p.id,v)+extra+'</div>';
 }
 function cssId(id){return id.replace(/[^A-Za-z0-9_]/g,'_');}
 function rowHTML(p,kind){
   var d=draftOf(kind),v=d[p.id];var e=oh(p.id);
-  return '<div class="lrow" id="card-'+kind+'-'+cssId(p.id)+'"><div class="nm"><b>'+esc(p.name)+'</b><small>on hand '+(e==null?'?':e)+'</small></div>'+(kind==='count'?'<button class="btn g sm" data-act="match" data-id="'+p.id+'">matches</button>':'')+ctr(kind,p.id,v)+'</div>';
+  return '<div class="lrow" id="card-'+kind+'-'+cssId(p.id)+'"><div class="nm"><b>'+esc(p.name)+'</b><small>on hand '+(e==null?'?':e)+(kind==='count'&&S.loc[p.id]?' · check: '+esc(S.loc[p.id]):'')+'</small></div>'+(kind==='count'?'<button class="btn g sm" data-act="match" data-id="'+p.id+'">matches</button>':'')+ctr(kind,p.id,v)+'</div>';
 }
 function refreshCard(kind,id){
   var p=S.products[id];var el=document.getElementById('card-'+kind+'-'+cssId(id));if(!el)return;
@@ -416,11 +416,11 @@ function vProducts(){
 }
 function prodTable(list){
   if(!list.length)return '<p class="sub">No products match.</p>';
-  var h='<table class="tbl" style="margin-top:10px"><tr><th>Product</th><th>On hand</th><th>Par</th><th>Bin</th><th>On Demand</th><th>Sale</th><th></th></tr>';
+  var h='<table class="tbl" style="margin-top:10px"><tr><th>Product</th><th>On hand</th><th>Par</th><th>Where to check</th><th>On Demand</th><th>Sale</th><th></th></tr>';
   list.forEach(function(p){
     var s=status(p);var pill=s==='out'?'<span class="pill out">out</span>':s==='low'?'<span class="pill low">low</span>':s==='unc'?'<span class="pill">uncounted</span>':'';
     var nb=Object.keys(S.barcodes).filter(function(b){return S.barcodes[b]===p.id;}).length;
-    h+='<tr><td><b>'+esc(tag(p)?p.code:p.name)+'</b> '+pill+(nb?'':' <small style="color:var(--mut)">no barcode</small>')+'</td><td>'+(oh(p.id)==null?'?':oh(p.id))+'</td><td><input class="f inl" type="number" inputmode="numeric" min="0" data-inp="par" data-id="'+p.id+'" value="'+(S.par[p.id]||'')+'"></td><td><input class="f inl" style="width:90px!important" data-inp="loc" data-id="'+p.id+'" value="'+esc(S.loc[p.id]||'')+'" placeholder="bin"></td><td><input type="checkbox" data-inp="od" data-id="'+p.id+'"'+(S.onDemand[p.id]?' checked':'')+'></td><td><input type="checkbox" data-inp="sale" data-id="'+p.id+'"'+(S.onSale[p.id]?' checked':'')+'></td><td><button class="btn g sm" data-act="linkbar" data-id="'+p.id+'">Link barcode</button></td></tr>';
+    h+='<tr><td><b>'+esc(tag(p)?p.code:p.name)+'</b> '+pill+(nb?'':' <small style="color:var(--mut)">no barcode</small>')+'</td><td>'+(oh(p.id)==null?'?':oh(p.id))+'</td><td><input class="f inl" type="number" inputmode="numeric" min="0" data-inp="par" data-id="'+p.id+'" value="'+(S.par[p.id]||'')+'"></td><td><input class="f inl" style="width:90px!important" data-inp="loc" data-id="'+p.id+'" value="'+esc(S.loc[p.id]||'')+'" placeholder="e.g. color bar, back room"></td><td><input type="checkbox" data-inp="od" data-id="'+p.id+'"'+(S.onDemand[p.id]?' checked':'')+'></td><td><input type="checkbox" data-inp="sale" data-id="'+p.id+'"'+(S.onSale[p.id]?' checked':'')+'></td><td><button class="btn g sm" data-act="linkbar" data-id="'+p.id+'">Link barcode</button></td></tr>';
   });
   return h+'</table>';
 }
