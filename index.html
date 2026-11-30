@@ -266,6 +266,8 @@ function vHome(){
   var pct=Math.round(c.ver/c.tot*100);
   h+='<h1>Inventory</h1><p class="sub">Starting numbers come from Charlene\'s sheet plus the Nov 19 shipment. Each count you apply marks that product as verified.</p>';
   h+='<div class="card"><div class="row"><b>'+c.ver+' of '+c.tot+' products verified</b><span class="sp"></span><span class="sub" style="margin:0">'+pct+'%</span></div><div class="bar" style="margin-top:8px"><i style="width:'+pct+'%"></i></div></div>';
+  var rc=plist().filter(function(p){return !S.verified[p.id];});
+  if(rc.length){h+='<h2>Needs recount ('+rc.length+')</h2><div class="card" style="padding:4px 12px">'+rc.map(function(p){var e=oh(p.id);return '<div class="lrow"><div class="nm"><b>'+esc(label(p))+'</b><small>'+esc(lineName(p.line))+' · '+(e==null?'not counted yet':'on hand '+e+' · unverified')+'</small></div><button class="btn sm" data-act="cnt" data-v="count" data-l="'+p.line+'">Count</button></div>';}).join('')+'</div>';}
   var open=S.orders.filter(function(o){return o.status==='sent';}).length;
   h+='<div class="stats"><div class="card stat"><b style="color:'+(c.out?'var(--red)':'inherit')+'">'+c.out+'</b><span>Out of stock</span></div><div class="card stat"><b style="color:'+(c.low?'var(--amb)':'inherit')+'">'+c.low+'</b><span>Low stock</span></div><div class="card stat"><b>'+open+'</b><span>Open orders</span></div><div class="card stat"><b>'+c.nopar+'</b><span>No par set</span></div></div>';
   h+='<h2>To do</h2><div class="card" style="padding:4px 12px">'+todoHTML()+'</div>';
