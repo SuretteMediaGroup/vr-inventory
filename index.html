@@ -206,7 +206,7 @@ function unlock(){
   try{localStorage.setItem(UNL,String(Date.now()));}catch(e){}
   unlocked=true;$('#lock').style.display='none';render();
 }
-function isUnlocked(){try{var t=parseInt(localStorage.getItem(UNL)||'0',10);return S.pin&&Date.now()-t<8*3600*1000;}catch(e){return false;}}
+function isUnlocked(){if(S.nopin)return true;try{var t=parseInt(localStorage.getItem(UNL)||'0',10);return S.pin&&Date.now()-t<8*3600*1000;}catch(e){return false;}}
 
 /* ---------- counters ---------- */
 function draftOf(kind){if(kind==='count')return S.countDraft;if(kind==='emp')return S.emp;if(kind==='got')return S.recv.got;if(kind==='dmg')return S.recv.dmg;return {};}
